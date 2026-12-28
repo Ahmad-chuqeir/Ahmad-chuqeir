@@ -1,0 +1,82 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stromrechnung | Prüfliste</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f4;color:#142e40;font:15px system-ui}
+main{width:min(1120px,94%);margin:32px auto}header,.filters,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b,label{font-size:13px;font-weight:650}small{color:#176965;letter-spacing:1px}h1{font-size:clamp(26px,4vw,40px);margin:6px 0 20px;letter-spacing:-1px}
+.cards,.layout{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+article,aside,section{background:white;border:1px solid #dce5e6;border-radius:14px;padding:20px}
+article:first-child{background:#12354a;color:white}strong{display:block;font-size:30px;margin:6px 0}
+.filters{margin:24px 0;justify-content:start}input,select,button{display:block;padding:10px;border:1px solid #bfd0d4;background:white;border-radius:7px;color:inherit;font:inherit;cursor:pointer;margin-top:5px}
+.filters button{align-self:end;background:#096c67;color:white;margin-left:auto}
+.layout{grid-template-columns:1.75fr 1fr;align-items:start}section{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e4ecee;white-space:nowrap}td:last-child,th:last-child{text-align:right}
+td button{border:0;padding:0;background:none;color:#076865;text-decoration:underline;margin:0}tr.active{background:#def4ef}
+h2{font-size:19px;margin:0 0 14px}p{line-height:1.55}.hint{background:#e5f4ef;padding:14px;border-radius:8px}aside .line{padding:9px 0;border-bottom:1px solid #eee}
+@media(max-width:760px){.cards,.layout{grid-template-columns:1fr}.filters button{margin-left:0}aside{grid-row:1}article{padding:14px}strong{font-size:23px}}
+</style>
+<main><header><small>ENERGIE / ABRECHNUNG</small><span>2025 · Synthetische Daten · __TOTAL__ Belege</span></header>
+<h1>Rechnungen auf dem Prüfstand</h1>
+<div class="cards" id="cards"></div>
+<div class="filters">
+<label>Prüfgrund<select id="reason"><option value="">Alle Gründe</option></select></label>
+<label>Monat<select id="month"><option value="">Gesamtes Jahr</option></select></label>
+<label>Suche<input id="search" type="search" placeholder="Beleg oder Vertrag"></label>
+<button id="export">Auswahl als CSV ↓</button></div>
+<div class="layout"><section><h2>Prüfliste</h2><table><thead><tr><th>Beleg</th><th>Monat</th><th>Prüfgrund</th><th>Differenz</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="line"><button id="prev">Zurück</button><span id="page"></span><button id="next">Weiter</button></div></section>
+<aside id="detail"></aside></div>
+<p>Nur auffällige Belege. Differenz = Rechnung − Soll. Unklare Fälle bleiben ohne Betrag. Beide Belege eines Doppelpaars erscheinen in der Liste.</p></main>
+<script>
+const data=__ROWS__;
+const el=id=>document.getElementById(id);
+const eur=n=>n==null?'—':(n/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const actions={
+ 'Zu hoch':'Tarif und Verbrauch bestätigen. Bei Bestätigung eine Gutschrift prüfen.',
+ 'Zu niedrig':'Preisstand und mögliche Rabatte prüfen, bevor eine Nachberechnung erfolgt.',
+ 'Doppelbeleg':'Beide Belege mit dem Buchungsjournal abgleichen. Stornierungen prüfen.',
+ 'Messwert fehlt':'Zählerstand beim Messstellenbetrieb anfordern.',
+ 'Messwert negativ':'Zählerwechsel oder Erfassungsfehler prüfen.',
+ 'Vertrag fehlt':'Vertragsnummer mit den Stammdaten abgleichen.'
+};
+let filtered=[],start=0;
+function show(r){
+ document.querySelectorAll('tbody tr').forEach(t=>t.classList.toggle('active',t.id===r?.id));
+ if(!r){el('detail').textContent='Keine Treffer';return}
+ const peers=data.filter(d=>d.contract===r.contract&&d.month===r.month&&d.id!==r.id);
+ const fields=[['Vertrag',r.contract],['Tarif',r.tariff??'—'],['Verbrauch',r.kwh==null?'—':r.kwh+' kWh'],
+ ['Rechnung',eur(r.billed)],['Soll',r.delta==null?'—':eur(r.billed-r.delta)],['Differenz',eur(r.delta)]];
+ el('detail').innerHTML='<h2>'+r.id+' · '+r.reason+'</h2>'+fields.map(([k,v])=>'<div class="line">'+k+'<b>'+v+'</b></div>').join('')+
+ (r.delta!=null?'<p>'+eur(r.base_ct)+' + '+r.kwh+' kWh × '+r.rate_ct+' ct/kWh</p>':'')+
+ (peers.length?'<p>Zweiter Beleg: '+peers[0].id+'</p>':'')+'<p class="hint">'+actions[r.reason]+'</p>';
+}
+function render(){
+ const slice=filtered.slice(start,start+8);
+ el('rows').innerHTML=slice.map(r=>'<tr id="'+r.id+'"><td><button>'+r.id+'</button></td><td>'+r.month+'</td><td>'+r.reason+'</td><td>'+eur(r.delta)+'</td></tr>').join('');
+ slice.forEach(r=>el(r.id).querySelector('button').onclick=()=>show(r));
+ el('page').textContent=filtered.length?(start+1)+'–'+(start+slice.length)+' von '+filtered.length:'0 Treffer';
+ el('prev').disabled=!start;el('next').disabled=start+8>=filtered.length;
+ show(slice[0]);
+}
+function filter(){
+ const q=el('search').value.trim().toUpperCase();
+ filtered=data.filter(r=>['month','reason'].every(k=>!el(k).value||r[k]===el(k).value)&&(r.id.includes(q)||r.contract.includes(q)));
+ const sum=sign=>filtered.reduce((s,r)=>s+Math.max(0,sign*r.delta),0);
+ el('cards').innerHTML=[['Auffällige Belege',filtered.length],['Zu hoch berechnet',eur(sum(1))],['Zu niedrig berechnet',eur(sum(-1))]].map(([k,v])=>'<article>'+k+'<strong>'+v+'</strong></article>').join('');
+ el('export').disabled=!filtered.length;start=0;render();
+}
+for(const k of ['reason','month']){
+ [...new Set(data.map(r=>r[k]))].sort().forEach(x=>el(k).add(new Option(x,x)));
+ el(k).onchange=filter;
+}
+el('search').oninput=filter;
+el('prev').onclick=()=>{start-=8;render()};
+el('next').onclick=()=>{start+=8;render()};
+el('export').onclick=()=>{
+ const lines=[Object.keys(data[0]).join(';'),...filtered.map(r=>Object.values(r).join(';'))];
+ const a=document.createElement('a');a.download='pruefliste_cent.csv';
+ a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+filter();
+</script></html>
