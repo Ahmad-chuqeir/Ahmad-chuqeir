@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280">
+<rect width="960" height="280" rx="18" fill="#102f43"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#fff">
+<text x="40" y="46" font-size="16" letter-spacing="2" fill="#91dfd0">ENERGIE   /   RECHNUNGSPRÜFUNG                                      SIMULATION 2025</text>
+<text x="40" y="102" font-size="36" font-weight="bold">393 von 4.843 Belegen prüfen</text>
+<path fill="#59d3ba" d="M40 131h808.6v20H40z"/><path fill="#ffbe72" d="M848.6 131h29.1v20h-29.1z"/><path fill="#a8bdff" d="M877.7 131H920v20h-42.3z"/>
+<g font-size="30" font-weight="bold"><text x="40" y="207" fill="#59d3ba">4.450</text><text x="360" y="207" fill="#ffbe72">160</text><text x="673" y="207" fill="#a8bdff">233</text></g>
+<g font-size="19"><text x="40" y="240">Rechnerisch korrekt</text><text x="360" y="240">Preisdifferenz</text><text x="673" y="240">Klärung erforderlich</text></g></g></svg>
