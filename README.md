@@ -6,6 +6,14 @@ I studied mathematics at the University of Damascus and am now pursuing a master
 
 My research project concerns estimating when tumor spheroids resume growth. Across my projects, I’m interested in a common question: **How can we tell whether an estimate is reliable?**
 
+## Featured project · [Electricity billing audit](energy-billing-audit/)
+
+What should a customer service team review first? This **Python and SQL** case study separates 160 measurable pricing discrepancies from 233 invoices that need more information. The German dashboard lets reviewers inspect the arithmetic, find duplicate pairs and export a filtered queue.
+
+[![Simulated billing review for 4,843 invoices](energy-billing-audit/overview.svg)](energy-billing-audit/)
+
+[Walk through an invoice in German](energy-billing-audit/) · [SQL rules](energy-billing-audit/audit.sql) · [Seven automated tests](energy-billing-audit/test_audit.py)
+
 ## Selected projects
 
 | Project | How accuracy is checked |
