@@ -1,0 +1,22 @@
+# Ahmad Chuqeir
+
+**Applied mathematics · Data science · Dresden, Germany**
+
+I studied mathematics at the University of Damascus and am now pursuing a master's degree in Applied Computer Science with a focus on Data Science at HTW Dresden. My background in IT support and SQL informs how I approach data quality and troubleshooting.
+
+My research project concerns estimating when tumor spheroids resume growth. Across my projects, I’m interested in a common question: **How can we tell whether an estimate is reliable?**
+
+## Selected projects
+
+| Project | How accuracy is checked |
+| --- | --- |
+| [Time-series analysis](https://github.com/Ahmad-chuqeir/tumor-spheroid-relapse-demo) | Compare estimated growth onset with known reference times in 240 synthetic trajectories. |
+| [Demand forecasting](https://github.com/Ahmad-chuqeir/big-data-retail-analytics/tree/main/forecasting) | Compare three Python and SQLite forecasts on 84 rolling test days using mean absolute error. |
+| [Numerical simulation](https://github.com/Ahmad-chuqeir/numerical-ode-solvers-matlab) | Compare six MATLAB solvers against exact solutions as the step size changes. |
+| [Retail analytics](https://github.com/Ahmad-chuqeir/big-data-retail-analytics) | Check PySpark revenue reports against an independent SQLite implementation. |
+
+The public examples are AI-assisted learning projects. The spheroid demo uses synthetic data and contains no unpublished research results.
+
+## Current interests
+
+Time series, scientific computing and reproducible data analysis. I’m looking for a working student position in Dresden for 15–20 hours per week.
